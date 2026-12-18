@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: velmora-caisse-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: http://localhost:5173
+      - key: AUTO_SEED
+        value: true
+      - key: SEED_ADMIN_PASSWORD
+        value: 1234
+      - key: SEED_DAY_PIN
+        value: 1111
+      - key: SEED_NIGHT_PIN
+        value: 2222
