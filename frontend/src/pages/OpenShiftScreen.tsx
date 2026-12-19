@@ -40,10 +40,16 @@ export const OpenShiftScreen: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-slate-100">
       <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6">
-        <LanguageSwitcher />
-        <button type="button" onClick={logout} className="flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-semibold">
-          <LogOut className="h-4 w-4" /> {t('logout')}
-        </button>
+        <div className="flex items-center gap-3">
+          <img src="/logo-velmora.png" alt="Velmora" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+          <span className="hidden font-display text-base font-extrabold text-slate-900 sm:inline">{t('appName')}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <button type="button" onClick={logout} className="flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-semibold">
+            <LogOut className="h-4 w-4" /> {t('logout')}
+          </button>
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-xl flex-1 items-center p-4">
         <form onSubmit={handleSubmit} className="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

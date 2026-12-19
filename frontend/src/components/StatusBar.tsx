@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coffee, Lock, LogOut } from 'lucide-react';
+import { Lock, LogOut } from 'lucide-react';
 import { LanguageSwitcher, useLanguage } from '../context/LanguageContext';
 
 interface StatusBarProps {
@@ -14,7 +14,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ cashierName, shiftType, on
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white"><Coffee className="h-5 w-5" /></div>
+        <img src="/logo-velmora.png" alt="Velmora" className="h-10 w-10 shrink-0 rounded-full object-cover" />
         <div className="min-w-0">
           <div className="truncate font-display text-sm font-bold text-slate-900 sm:text-base">{cashierName}</div>
           <div className="text-xs font-medium text-slate-500">{shiftType === 'NIGHT' ? t('night') : t('day')}</div>

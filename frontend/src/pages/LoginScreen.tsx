@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Coffee, Lock, Moon, Shield, Sun } from 'lucide-react';
+import { Lock, Moon, Shield, Sun } from 'lucide-react';
 import { PinPad } from '../components/PinPad';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher, useLanguage } from '../context/LanguageContext';
@@ -47,7 +47,7 @@ export const LoginScreen: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-slate-100">
       <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white"><Coffee className="h-5 w-5" /></div>
+          <img src="/logo-velmora.png" alt="Velmora" className="h-10 w-10 shrink-0 rounded-full object-cover" />
           <span className="font-display text-lg font-extrabold text-slate-900">{t('appName')}</span>
         </div>
         <LanguageSwitcher />
