@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import mongoose from 'mongoose';
-import { type AuthenticatedRequest, requireAuth } from '../middleware/auth';
+import { type AuthenticatedRequest, requireAuth, requireAdmin } from '../middleware/auth';
 import { AuditLog } from '../models/AuditLog';
 import { Ingredient } from '../models/Ingredient';
 import { Order } from '../models/Order';
@@ -12,29 +12,119 @@ const router = Router();
 
 router.use(requireAuth);
 
+async function findOpenCashierShift() {
+  const openShifts = await Shift.find({ status: 'OPEN' }).populate('cashierId', 'name role');
+
+  for (const shift of openShifts) {
+    const owner = shift.cashierId as unknown as { role?: 'ADMIN' | 'CASHIER' } | null;
+    if (owner?.role === 'ADMIN') {
+      await Shift.updateOne(
+        { _id: shift._id, status: 'OPEN' },
+        { $set: { status: 'CLOSED', closedAt: new Date() } }
+      );
+      continue;
+    }
+    if (owner?.role === 'CASHIER') {
+      return shift;
+    }
+  }
+
+  return null;
+}
+
+function shiftOwnerId(shift: { cashierId: unknown }): string {
+  const owner = shift.cashierId as unknown as { _id?: unknown } | null;
+  return owner && typeof owner === 'object' && owner._id
+    ? String(owner._id)
+    : String(shift.cashierId);
+}
+
+// POST /api/shifts/force-close-open
+router.post('/force-close-open', requireAdmin, async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const openShifts = await Shift.find({ status: 'OPEN' }).populate('cashierId', 'name role');
+    const cashierIds = new Set<string>();
+
+    for (const shift of openShifts) {
+      const owner = shift.cashierId as unknown as { role?: 'ADMIN' | 'CASHIER' } | null;
+      if (owner?.role === 'CASHIER') {
+        cashierIds.add(String(shift._id));
+      }
+    }
+
+    const now = new Date();
+    const result = await Shift.updateMany(
+      { status: 'OPEN' },
+      { $set: { status: 'CLOSED', closedAt: now } }
+    );
+
+    res.json({
+      success: true,
+      data: {
+        closedCount: result.modifiedCount,
+        closedCashierShiftCount: cashierIds.size,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err instanceof Error ? err.message : 'Erreur lors de la clôture forcée.',
+    });
+  }
+});
+
 // POST /api/shifts/open
 router.post('/open', async (req: AuthenticatedRequest, res: Response) => {
   try {
+    if (req.user!.role === 'ADMIN') {
+      res.status(403).json({
+        success: false,
+        error: 'Les administrateurs ne peuvent pas ouvrir de shift.',
+      });
+      return;
+    }
+
     const existingOpen = await Shift.findOne({ status: 'OPEN' })
-      .populate('cashierId', 'name')
+      .populate('cashierId', 'name role')
       .lean();
     if (existingOpen) {
-      if (
-        req.user!.role === 'CASHIER' &&
-        String((existingOpen.cashierId as unknown as { _id?: unknown })?._id || existingOpen.cashierId) !== req.user!._id
-      ) {
-        const owner = existingOpen.cashierId as unknown as { name?: string } | null;
+      const owner = existingOpen.cashierId as unknown as {
+        _id?: unknown;
+        name?: string;
+        role?: 'ADMIN' | 'CASHIER';
+      } | null;
+
+      if (owner?.role === 'ADMIN') {
+        await Shift.updateOne(
+          { _id: existingOpen._id, status: 'OPEN' },
+          { $set: { status: 'CLOSED', closedAt: new Date() } }
+        );
+      } else if (owner?.role === 'CASHIER') {
+        const ownerId = owner._id ? String(owner._id) : String(existingOpen.cashierId);
+        if (ownerId === req.user!._id) {
+          res.status(200).json({
+            success: true,
+            data: {
+              shift: {
+                _id: existingOpen._id,
+                cashierId: existingOpen.cashierId,
+                shiftType: existingOpen.shiftType,
+                openedAt: existingOpen.openedAt,
+                status: existingOpen.status,
+                openingCash: existingOpen.openingCash,
+                coffeePacksOpened: existingOpen.coffeePacksOpened,
+              },
+              snapshots: [],
+            },
+          });
+          return;
+        }
         res.status(409).json({
           success: false,
           error: `Le shift est ouvert par ${owner?.name || 'un autre comptoiriste'} — clôturez-le avant de continuer.`,
         });
         return;
       }
-      res.status(409).json({
-        success: false,
-        error: 'Un shift est déjà ouvert. Clôturez-le avant d’en ouvrir un nouveau.',
-      });
-      return;
     }
 
     const { openingCash, shiftType } = req.body as {
@@ -97,13 +187,13 @@ router.post('/open', async (req: AuthenticatedRequest, res: Response) => {
 // POST /api/shifts/close
 router.post('/close', async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const active = await Shift.findOne({ status: 'OPEN' });
+    const active = await findOpenCashierShift();
     if (!active) {
       res.status(404).json({ success: false, error: 'Aucun shift ouvert à clôturer.' });
       return;
     }
 
-    if (req.user!.role !== 'ADMIN' && String(active.cashierId) !== req.user!._id) {
+    if (req.user!.role !== 'ADMIN' && shiftOwnerId(active) !== req.user!._id) {
       res.status(403).json({
         success: false,
         error: 'Seul le titulaire du shift ou l’administrateur peut clôturer ce shift.',
@@ -158,13 +248,13 @@ router.post('/close', async (req: AuthenticatedRequest, res: Response) => {
 // POST /api/shifts/coffee-pack
 router.post('/coffee-pack', async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const active = await Shift.findOne({ status: 'OPEN' });
+    const active = await findOpenCashierShift();
     if (!active) {
       res.status(404).json({ success: false, error: 'Aucun shift ouvert.' });
       return;
     }
 
-    if (req.user!.role !== 'ADMIN' && String(active.cashierId) !== req.user!._id) {
+    if (req.user!.role !== 'ADMIN' && shiftOwnerId(active) !== req.user!._id) {
       res.status(403).json({ success: false, error: 'Ce shift appartient à un autre comptoiriste.' });
       return;
     }
@@ -215,13 +305,13 @@ router.post('/coffee-pack', async (req: AuthenticatedRequest, res: Response) => 
 // POST /api/shifts/restock
 router.post('/restock', async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const active = await Shift.findOne({ status: 'OPEN' });
+    const active = await findOpenCashierShift();
     if (!active) {
       res.status(404).json({ success: false, error: 'Aucun shift ouvert.' });
       return;
     }
 
-    if (req.user!.role !== 'ADMIN' && String(active.cashierId) !== req.user!._id) {
+    if (req.user!.role !== 'ADMIN' && shiftOwnerId(active) !== req.user!._id) {
       res.status(403).json({ success: false, error: 'Ce shift appartient à un autre comptoiriste.' });
       return;
     }
@@ -280,10 +370,15 @@ router.post('/restock', async (req: AuthenticatedRequest, res: Response) => {
 // GET /api/shifts/active
 router.get('/active', async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const filter: Record<string, unknown> =
-      req.user!.role === 'ADMIN'
-        ? { status: 'OPEN' }
-        : { status: 'OPEN', cashierId: req.user!._id };
+    if (req.user!.role === 'ADMIN') {
+      res.json({ success: true, data: { shift: null } });
+      return;
+    }
+
+    const filter: Record<string, unknown> = {
+      status: 'OPEN',
+      cashierId: req.user!._id,
+    };
 
     const active = await Shift.findOne(filter)
       .populate('cashierId', 'name role shiftType')
@@ -301,26 +396,20 @@ router.get('/active', async (req: AuthenticatedRequest, res: Response) => {
     res.json({
       success: true,
       data: {
-        shift:
-          req.user!.role === 'ADMIN'
-            ? active
-            : {
-                _id: active._id,
-                cashierId: active.cashierId,
-                shiftType: active.shiftType,
-                openedAt: active.openedAt,
-                status: active.status,
-                openingCash: active.openingCash,
-                coffeePacksOpened: active.coffeePacksOpened,
-              },
-        snapshots:
-          req.user!.role === 'ADMIN'
-            ? snapshots
-            : snapshots.map((s) => ({
-                _id: s._id,
-                ingredientId: s.ingredientId,
-                openingCount: s.openingCount,
-              })),
+        shift: {
+          _id: active._id,
+          cashierId: active.cashierId,
+          shiftType: active.shiftType,
+          openedAt: active.openedAt,
+          status: active.status,
+          openingCash: active.openingCash,
+          coffeePacksOpened: active.coffeePacksOpened,
+        },
+        snapshots: snapshots.map((s) => ({
+          _id: s._id,
+          ingredientId: s.ingredientId,
+          openingCount: s.openingCount,
+        })),
       },
     });
   } catch (err) {

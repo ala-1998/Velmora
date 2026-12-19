@@ -31,7 +31,10 @@ router.post('/', async (req: AuthenticatedRequest, res: Response) => {
       return;
     }
 
-    const activeShift = await Shift.findOne({ status: 'OPEN' }).select('_id').lean();
+    const activeShift =
+      req.user!.role === 'ADMIN'
+        ? null
+        : await Shift.findOne({ status: 'OPEN', cashierId: req.user!._id }).select('_id').lean();
     const impact = Number(amountImpact);
 
     const log = await AuditLog.create({

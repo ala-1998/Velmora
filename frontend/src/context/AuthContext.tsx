@@ -73,7 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (cancelled) return;
         if (res.data.success && res.data.data) {
           const nextUser = res.data.data.user;
-          const nextShift = res.data.data.activeShift;
+          const nextShift = nextUser.role === 'ADMIN' ? null : res.data.data.activeShift;
           setUser(nextUser);
           setActiveShift(nextShift);
 
@@ -111,11 +111,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         const { token: nextToken, user: nextUser, activeShift: nextShift } = res.data.data;
+        const resolvedShift = nextUser.role === 'ADMIN' ? null : nextShift;
         setApiToken(nextToken);
         setToken(nextToken);
         setUser(nextUser);
-        setActiveShift(nextShift);
-        redirectByRoleAndShift(nextUser, nextShift);
+        setActiveShift(resolvedShift);
+        redirectByRoleAndShift(nextUser, resolvedShift);
       } catch (err) {
         const axiosErr = err as AxiosError<ApiResponse<unknown>>;
         const msg =

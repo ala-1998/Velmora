@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import { connectDB } from './config/db';
 import { runSeed } from './seed';
 import { User } from './models/User';
+import { Shift } from './models/Shift';
 import adminRoutes from './routes/admin.routes';
 import auditRoutes from './routes/audit.routes';
 import authRoutes from './routes/auth.routes';
@@ -90,6 +91,20 @@ const PORT = process.env.PORT || 5000;
 async function start(): Promise<void> {
   try {
     await connectDB();
+    const openShifts = await Shift.find({ status: 'OPEN' }).populate('cashierId', 'role');
+    const adminShiftIds = openShifts
+      .filter((shift) => {
+        const owner = shift.cashierId as unknown as { role?: 'ADMIN' | 'CASHIER' } | null;
+        return owner?.role === 'ADMIN';
+      })
+      .map((shift) => shift._id);
+    if (adminShiftIds.length > 0) {
+      await Shift.updateMany(
+        { _id: { $in: adminShiftIds }, status: 'OPEN' },
+        { $set: { status: 'CLOSED', closedAt: new Date() } }
+      );
+      console.log(`${adminShiftIds.length} shift(s) ouvert(s) appartenant à un admin ont été clôturé(s).`);
+    }
     if (process.env.AUTO_SEED !== 'false') {
       const userCount = await User.countDocuments();
       if (userCount === 0) {

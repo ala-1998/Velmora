@@ -55,20 +55,27 @@ router.post('/login', async (req: Request, res: Response) => {
     let activeShift = null;
     if (matchedUser.role === 'CASHIER') {
       const openShift = await Shift.findOne({ status: 'OPEN' })
-        .populate('cashierId', 'name')
+        .populate('cashierId', 'name role')
         .select('_id cashierId shiftType openedAt status openingCash coffeePacksOpened')
         .lean();
       if (openShift) {
-        const owner = openShift.cashierId as unknown as { _id?: unknown; name?: string } | null;
-        const ownerId = owner?._id ? String(owner._id) : String(openShift.cashierId);
-        if (ownerId !== String(matchedUser._id)) {
-          res.status(409).json({
-            success: false,
-            error: `Le shift est ouvert par ${owner?.name || 'un autre comptoiriste'} — clôturez-le avant de continuer.`,
-          });
-          return;
+        const owner = openShift.cashierId as unknown as { _id?: unknown; name?: string; role?: 'ADMIN' | 'CASHIER' } | null;
+        if (owner?.role === 'ADMIN') {
+          await Shift.updateOne(
+            { _id: openShift._id, status: 'OPEN' },
+            { $set: { status: 'CLOSED', closedAt: new Date() } }
+          );
+        } else if (owner?.role === 'CASHIER') {
+          const ownerId = owner._id ? String(owner._id) : String(openShift.cashierId);
+          if (ownerId !== String(matchedUser._id)) {
+            res.status(409).json({
+              success: false,
+              error: `Le shift est ouvert par ${owner.name || 'un autre comptoiriste'} — clôturez-le avant de continuer.`,
+            });
+            return;
+          }
+          activeShift = openShift;
         }
-        activeShift = openShift;
       }
     }
 

@@ -15,19 +15,22 @@ router.use(requireAuth);
 // POST /api/orders
 router.post('/', async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const active = await Shift.findOne({ status: 'OPEN' });
-    if (!active) {
-      res.status(400).json({
+    if (req.user!.role === 'ADMIN') {
+      res.status(403).json({
         success: false,
-        error: 'Aucun shift ouvert. Ouvrez un shift avant d’enregistrer une commande.',
+        error: 'Les administrateurs ne peuvent pas enregistrer une commande de caisse.',
       });
       return;
     }
 
-    if (req.user!.role !== 'ADMIN' && String(active.cashierId) !== req.user!._id) {
-      res.status(403).json({
+    const active = await Shift.findOne({
+      status: 'OPEN',
+      cashierId: req.user!._id,
+    });
+    if (!active) {
+      res.status(400).json({
         success: false,
-        error: 'Ce shift est ouvert par un autre comptoiriste.',
+        error: 'Aucun shift ouvert. Ouvrez un shift avant d’enregistrer une commande.',
       });
       return;
     }
