@@ -18,7 +18,7 @@ export const LoginScreen: React.FC = () => {
     setError(null);
     setSubmitting(true);
     try {
-      await login({ pinCode });
+      await login({ pinCode, shiftType: target === 'NHAR' ? 'DAY' : 'NIGHT' });
     } catch (err) {
       setError(err instanceof Error ? err.message : t('wrongPin'));
     } finally {

@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AxiosError } from 'axios';
-import { Calendar, Loader2, LogOut, Package, ReceiptText, RefreshCw, ShieldCheck, Sun, Moon, Wallet, ShoppingBag, Plus, Pencil, Trash2, X, Clock3 } from 'lucide-react';
+import { BarChart3, Calendar, Loader2, LogOut, Package, ReceiptText, RefreshCw, ShieldCheck, Sun, Moon, Wallet, ShoppingBag, Plus, Pencil, Trash2, X, Clock3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import type { ApiResponse, AuditLog, Product } from '../types';
 import { LanguageSwitcher, useLanguage } from '../context/LanguageContext';
+import { AdminStats } from './AdminStats';
 
-type Tab = 'sales' | 'orders' | 'products' | 'audit';
+type Tab = 'sales' | 'orders' | 'products' | 'audit' | 'stats';
 interface SaleRow { name: string; quantity: number; total: number }
 interface AdminOrder {
   _id: string;
@@ -142,6 +143,7 @@ export const AdminDashboard: React.FC = () => {
     { key: 'orders', label: t('tabsOrders'), icon: <ShoppingBag className="h-5 w-5" /> },
     { key: 'products', label: t('tabsProducts'), icon: <Package className="h-5 w-5" /> },
     { key: 'audit', label: t('tabsAudit'), icon: <ShieldCheck className="h-5 w-5" /> },
+    { key: 'stats', label: 'Statistiques', icon: <BarChart3 className="h-5 w-5" /> },
   ];
 
   const openProductModal = (product?: Product) => {
@@ -283,7 +285,7 @@ export const AdminDashboard: React.FC = () => {
           ))}
         </section>
 
-        <nav className="mt-6 grid grid-cols-2 gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-sm sm:grid-cols-4">
+        <nav className="mt-6 grid grid-cols-2 gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-sm sm:grid-cols-3 lg:grid-cols-5">
           {tabs.map((tab) => (
             <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)} className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl text-sm font-extrabold ${activeTab === tab.key ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}`}>
               {tab.icon}{tab.label}
@@ -445,6 +447,8 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </section>
         )}
+
+        {activeTab === 'stats' && <AdminStats products={products} />}
       </main>
       {productModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">

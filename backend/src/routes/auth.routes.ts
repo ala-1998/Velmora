@@ -10,7 +10,11 @@ const router = Router();
 // POST /api/auth/login
 router.post('/login', async (req: Request, res: Response) => {
   try {
-    const { pinCode, password } = req.body as { pinCode?: unknown; password?: unknown };
+    const { pinCode, password, shiftType } = req.body as {
+      pinCode?: unknown;
+      password?: unknown;
+      shiftType?: unknown;
+    };
 
     const isPinLogin = typeof pinCode === 'string' && pinCode.trim().length > 0;
     const isPasswordLogin = typeof password === 'string' && password.trim().length > 0;
@@ -23,10 +27,27 @@ router.post('/login', async (req: Request, res: Response) => {
       return;
     }
 
+    if (
+      isPinLogin &&
+      shiftType !== undefined &&
+      shiftType !== 'DAY' &&
+      shiftType !== 'NIGHT'
+    ) {
+      res.status(400).json({ success: false, error: 'Type de shift invalide.' });
+      return;
+    }
+
     const secretInput = isPinLogin ? (pinCode as string).trim() : (password as string).trim();
     const targetRole = isPinLogin ? 'CASHIER' : 'ADMIN';
 
-    const candidates = await User.find({ role: targetRole, isActive: true });
+    const userFilter: { role: typeof targetRole; isActive: true; shiftType?: 'DAY' | 'NIGHT' } = {
+      role: targetRole,
+      isActive: true,
+    };
+    if (isPinLogin && (shiftType === 'DAY' || shiftType === 'NIGHT')) {
+      userFilter.shiftType = shiftType;
+    }
+    const candidates = await User.find(userFilter);
     let matchedUser = null;
 
     for (const candidate of candidates) {

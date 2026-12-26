@@ -123,6 +123,7 @@ export interface ApiResponse<T> {
 export interface LoginCredentials {
   pinCode?: string;
   password?: string;
+  shiftType?: ShiftType;
 }
 
 export interface LoginPayload {

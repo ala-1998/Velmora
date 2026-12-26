@@ -8,14 +8,14 @@ import { Settings } from './models/Settings';
 import { User } from './models/User';
 
 export async function runSeed(): Promise<{ users: number; products: number }> {
-  const adminPin =
+  const adminPassword =
     process.env.SEED_ADMIN_PASSWORD?.trim() ||
     process.env.SEED_ADMIN_PIN?.trim() ||
     (process.env.NODE_ENV !== 'production' ? '1234' : '');
   const dayPin = process.env.SEED_DAY_PIN?.trim() || '1111';
   const nightPin = process.env.SEED_NIGHT_PIN?.trim() || '2222';
 
-  if (!adminPin) {
+  if (!adminPassword) {
     throw new Error('SEED_ADMIN_PASSWORD est obligatoire en production.');
   }
 
@@ -31,15 +31,19 @@ export async function runSeed(): Promise<{ users: number; products: number }> {
 
   // 2. 3 Utilisateurs (Admin / Comptoir Nhar / Comptoir Lil)
   const usersSeed = [
-    { name: 'Admin', role: 'ADMIN' as const, pin: adminPin },
+    { name: 'Admin', role: 'ADMIN' as const, pin: adminPassword },
     { name: 'Comptoir Nhar', role: 'CASHIER' as const, shiftType: 'DAY' as const, pin: dayPin },
     { name: 'Comptoir Lil', role: 'CASHIER' as const, shiftType: 'NIGHT' as const, pin: nightPin },
   ];
 
+  const seededUserIds: mongoose.Types.ObjectId[] = [];
   for (const u of usersSeed) {
     const hashedPin = await bcrypt.hash(u.pin, 10);
-    await User.findOneAndUpdate(
-      { name: u.name },
+    const filter = u.role === 'ADMIN'
+      ? { role: u.role, name: u.name }
+      : { role: u.role, shiftType: u.shiftType };
+    const user = await User.findOneAndUpdate(
+      filter,
       {
         $set: {
           name: u.name,
@@ -48,10 +52,13 @@ export async function runSeed(): Promise<{ users: number; products: number }> {
           pinCode: hashedPin,
           isActive: true,
         },
+        ...(u.role === 'ADMIN' ? { $unset: { shiftType: 1 } } : {}),
       },
       { upsert: true, new: true }
     );
+    seededUserIds.push(user._id as mongoose.Types.ObjectId);
   }
+  await User.deleteMany({ _id: { $nin: seededUserIds } });
 
   // 3. 4 Ingrédients (café, lait, sucre, gobelet)
   const ingredientsSeed = [
