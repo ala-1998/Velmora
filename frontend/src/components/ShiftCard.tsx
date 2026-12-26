@@ -63,17 +63,17 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       {/* Header: Comptoiriste + Heures + Badge statut */}
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+      <div className="flex min-w-0 flex-col items-start justify-between gap-3 border-b border-slate-100 pb-3.5 sm:flex-row">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-display text-base font-bold text-slate-900">
+            <h3 className="break-words font-display text-base font-bold text-slate-900">
               {shift.cashier?.name || 'Comptoiriste'}
             </h3>
             <span className="text-xs font-medium text-slate-500">
               · {shift.shiftType === 'DAY' ? 'Comptoir Nhar' : 'Comptoir Lil'}
             </span>
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 tabular-nums">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 break-words text-xs text-slate-500 tabular-nums">
             <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <span>
               {formatTime(shift.openedAt)} → {isClosed ? formatTime(shift.closedAt) : 'En cours'}
@@ -87,7 +87,7 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
           </div>
         </div>
 
-        <div className="shrink-0">
+        <div className="shrink-0 self-start">
           {hasAlerts ? (
             <span className="inline-flex items-center gap-1 rounded-lg bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">
               <AlertTriangle className="h-3.5 w-3.5" />
@@ -104,7 +104,7 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
 
       {/* Caisse: Attendu / Déclaré / Écart */}
       <div className="mt-3.5 border-b border-slate-100 pb-3.5">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-slate-600">Caisse</span>
           {isClosed && shift.cashDifference !== undefined ? (
             <span
@@ -128,13 +128,13 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-slate-50 p-2.5">
             <div className="text-[11px] font-medium text-slate-500">Attendu</div>
-            <div className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
+            <div className="mt-0.5 break-all font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
               {shift.expectedCash.toFixed(3)}
             </div>
           </div>
           <div className="rounded-xl bg-slate-50 p-2.5">
             <div className="text-[11px] font-medium text-slate-500">Déclaré</div>
-            <div className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
+            <div className="mt-0.5 break-all font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
               {isClosed && shift.declaredCash !== undefined
                 ? shift.declaredCash.toFixed(3)
                 : '—'}
@@ -143,7 +143,7 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
           <div className="rounded-xl bg-slate-50 p-2.5">
             <div className="text-[11px] font-medium text-slate-500">Écart</div>
             <div
-              className={`mt-0.5 font-mono text-sm font-bold tabular-nums ${
+              className={`mt-0.5 break-all font-mono text-xs font-bold tabular-nums sm:text-sm ${
                 shift.cashAlert
                   ? 'text-red-600'
                   : isClosed
@@ -161,7 +161,7 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
 
       {/* Contrôle Café Bonn */}
       <div className="mt-3.5">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
             <Coffee className="h-3.5 w-3.5 text-slate-500" />
             Café Bonn
@@ -174,29 +174,29 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
           )}
         </div>
 
-        <div className="grid grid-cols-4 gap-1.5 text-center">
-          <div className="rounded-xl bg-slate-50 p-2">
-            <div className="text-[11px] text-slate-500">Bakouwet</div>
-            <div className="mt-0.5 font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
+        <div className="grid grid-cols-2 gap-1.5 text-center sm:grid-cols-4">
+          <div className="min-w-0 rounded-xl bg-slate-50 p-2">
+            <div className="break-words text-[11px] text-slate-500">Bakouwet</div>
+            <div className="mt-0.5 break-words font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
               {shift.coffeeReport.coffeePacksOpened} kg
             </div>
           </div>
-          <div className="rounded-xl bg-slate-50 p-2">
-            <div className="text-[11px] text-slate-500">Théorique</div>
-            <div className="mt-0.5 font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
+          <div className="min-w-0 rounded-xl bg-slate-50 p-2">
+            <div className="break-words text-[11px] text-slate-500">Théorique</div>
+            <div className="mt-0.5 break-words font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
               {shift.coffeeReport.theoreticalDoses.toFixed(0)}
             </div>
           </div>
-          <div className="rounded-xl bg-slate-50 p-2">
-            <div className="text-[11px] text-slate-500">Vendues</div>
-            <div className="mt-0.5 font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
+          <div className="min-w-0 rounded-xl bg-slate-50 p-2">
+            <div className="break-words text-[11px] text-slate-500">Vendues</div>
+            <div className="mt-0.5 break-words font-mono text-xs font-bold text-slate-900 tabular-nums sm:text-sm">
               {shift.coffeeReport.soldCoffeeDoses.toFixed(0)}
             </div>
           </div>
-          <div className="rounded-xl bg-slate-50 p-2">
-            <div className="text-[11px] text-slate-500">Écart</div>
+          <div className="min-w-0 rounded-xl bg-slate-50 p-2">
+            <div className="break-words text-[11px] text-slate-500">Écart</div>
             <div
-              className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${
+              className={`mt-0.5 break-words font-mono text-xs font-bold tabular-nums sm:text-sm ${
                 shift.coffeeReport.coffeeAlert ? 'text-red-600' : 'text-slate-900'
               }`}
             >
@@ -213,7 +213,7 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
         aria-expanded={expanded}
         className="mt-4 flex min-h-[44px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-100"
       >
-        <span>
+        <span className="min-w-0 break-words text-start">
           {expanded
             ? 'Masquer le détail'
             : `Voir détail · ${shift.snapshots.length} matières · ${shift.auditLogs.length} audits${
@@ -239,13 +239,13 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
                 {shift.snapshots.map((snap) => (
                   <div
                     key={snap._id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5"
+                    className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-slate-900 truncate">
+                      <div className="break-words text-sm font-semibold text-slate-900">
                         {snap.name}
                       </div>
-                      <div className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      <div className="break-words font-mono text-[11px] text-slate-500 tabular-nums">
                         Ouv. {snap.openingCount.toFixed(2)} · Att. {snap.expectedClosing.toFixed(2)} ·{' '}
                         Décl.{' '}
                         {snap.declaredClosing !== undefined
@@ -294,7 +294,7 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
                   return (
                     <div
                       key={log._id}
-                      className={`flex items-start justify-between gap-3 rounded-xl border px-3 py-2.5 text-xs ${
+                      className={`flex min-w-0 flex-col items-start justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs sm:flex-row sm:gap-3 ${
                         isSuspicious
                           ? 'border-red-200 bg-red-50/70'
                           : 'border-slate-100 bg-slate-50/60'
@@ -318,7 +318,7 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({ shift }) => {
                       </div>
                       {log.amountImpact !== 0 && (
                         <span
-                          className={`shrink-0 font-mono font-bold tabular-nums ${
+                          className={`shrink-0 self-end font-mono font-bold tabular-nums sm:self-auto ${
                             isSuspicious ? 'text-red-700' : 'text-slate-700'
                           }`}
                         >

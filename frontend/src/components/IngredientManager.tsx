@@ -102,17 +102,17 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold text-slate-900">
+          <h3 className="break-words font-display text-lg font-bold text-slate-900 sm:text-xl lg:text-2xl">
             Ingrédients & Stocks
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="break-words text-xs text-slate-500">
             Stock actuel, unité de mesure et seuil de tolérance anti-vol
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white shadow-sm hover:bg-slate-800 whitespace-nowrap"
+          className="inline-flex min-h-[44px] max-w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white shadow-sm hover:bg-slate-800"
         >
           <Plus className="h-4 w-4" />
           Ajouter ingrédient
@@ -133,23 +133,23 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
           Aucun ingrédient configuré.
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
           {ingredients.map((ing) => (
             <article
               key={ing._id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+              className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h4 className="font-display text-base font-bold text-slate-900">
+                  <div className="min-w-0">
+                    <h4 className="break-words font-display text-base font-bold text-slate-900">
                       {ing.name}
                     </h4>
                     <div className="mt-0.5 text-xs text-slate-500 tabular-nums">
                       Unité : {UNIT_LABELS[ing.unit]} · Seuil {ing.alertThresholdPercent}%
                     </div>
                   </div>
-                  <div className="rounded-xl bg-slate-100 px-3 py-1.5 text-right">
+                  <div className="shrink-0 rounded-xl bg-slate-100 px-3 py-1.5 text-right">
                     <div className="text-[10px] font-semibold text-slate-500">Stock actuel</div>
                     <div className="font-mono text-sm font-bold text-slate-900 tabular-nums">
                       {ing.currentStock.toFixed(ing.unit === 'PIECE' ? 0 : 2)}{' '}
@@ -158,7 +158,7 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-3 text-xs text-slate-600 tabular-nums">
+                <div className="mt-3 break-words text-xs text-slate-600 tabular-nums">
                   Coût unitaire :{' '}
                   <span className="font-mono font-bold text-slate-900">
                     {ing.pricePerUnit.toFixed(3)} DT / {UNIT_LABELS[ing.unit]}
@@ -166,7 +166,7 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
                 </div>
               </div>
 
-              <div className="mt-4 flex gap-2 border-t border-slate-100 pt-3">
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
                 <button
                   type="button"
                   onClick={() => openEdit(ing)}
@@ -191,10 +191,10 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
 
       {/* Modal Ajout / Édition Ingrédient */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4">
-          <div className="w-full max-w-md rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-3xl sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-2 sm:p-4">
+          <div className="max-h-[90vh] w-[95vw] max-w-lg overflow-y-auto rounded-3xl bg-white p-4 shadow-xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h3 className="font-display text-lg font-bold text-slate-900">
+              <h3 className="min-w-0 break-words font-display text-lg font-bold text-slate-900 sm:text-xl">
                 {editing ? `Modifier ${editing.name}` : 'Ajouter un ingrédient'}
               </h3>
               <button
@@ -219,7 +219,7 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-bold text-slate-700">Unité</label>
                   <select
@@ -247,7 +247,7 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-bold text-slate-700">
                     Prix unitaire (DT)
@@ -278,7 +278,7 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
@@ -302,15 +302,15 @@ export const IngredientManager: React.FC<IngredientManagerProps> = ({
 
       {/* Confirmation Suppression */}
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-          <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 className="font-display text-lg font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-2 sm:p-4">
+          <div className="max-h-[90vh] w-[95vw] max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
+            <h3 className="break-words font-display text-lg font-bold text-slate-900 sm:text-xl">
               Supprimer cet ingrédient ?
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 break-words text-sm text-slate-600">
               Voulez-vous supprimer <span className="font-bold">{confirmDelete.name}</span> ?
             </p>
-            <div className="mt-5 flex gap-3">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 disabled={deleting}

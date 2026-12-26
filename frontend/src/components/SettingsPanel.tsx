@@ -73,7 +73,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onSaved }) => {
 
   if (loading) {
     return (
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
         <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
         <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
@@ -84,26 +84,26 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onSaved }) => {
   return (
     <form
       onSubmit={handleSave}
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
     >
-      <h3 className="font-display text-lg font-bold text-slate-900">
+      <h3 className="break-words font-display text-lg font-bold text-slate-900 sm:text-xl lg:text-2xl">
         Paramètres de contrôle anti-vol
       </h3>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 break-words text-xs text-slate-500">
         Ces seuils déclenchent les alertes sur les clôtures et le tableau de bord patron.
       </p>
 
       {error && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+          className="mt-4 break-words rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
         >
           {error}
         </div>
       )}
 
       {savedNotice && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+        <div className="mt-4 flex items-start gap-2 break-words rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           Paramètres sauvegardés avec succès.
         </div>
@@ -113,11 +113,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onSaved }) => {
         <div>
           <label
             htmlFor="coffeeYieldPerKg"
-            className="block text-sm font-bold text-slate-800"
+            className="block break-words text-sm font-bold text-slate-800"
           >
             Rendement café bonn (doses / 1 kg)
           </label>
-          <p className="text-xs text-slate-500">Valeur par défaut : 115 doses par kg</p>
+          <p className="break-words text-xs text-slate-500">Valeur par défaut : 115 doses par kg</p>
           <input
             id="coffeeYieldPerKg"
             type="number"
@@ -134,11 +134,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onSaved }) => {
         <div>
           <label
             htmlFor="alertThresholdPercent"
-            className="block text-sm font-bold text-slate-800"
+            className="block break-words text-sm font-bold text-slate-800"
           >
             Seuil d’alerte ingrédients (%)
           </label>
-          <p className="text-xs text-slate-500">Valeur par défaut : 10%</p>
+          <p className="break-words text-xs text-slate-500">Valeur par défaut : 10%</p>
           <input
             id="alertThresholdPercent"
             type="number"
@@ -155,11 +155,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onSaved }) => {
         <div>
           <label
             htmlFor="cashAlertThresholdPercent"
-            className="block text-sm font-bold text-slate-800"
+            className="block break-words text-sm font-bold text-slate-800"
           >
             Seuil d’alerte caisse (%)
           </label>
-          <p className="text-xs text-slate-500">Valeur par défaut : 2%</p>
+          <p className="break-words text-xs text-slate-500">Valeur par défaut : 2%</p>
           <input
             id="cashAlertThresholdPercent"
             type="number"

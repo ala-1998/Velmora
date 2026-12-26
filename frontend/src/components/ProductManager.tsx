@@ -74,39 +74,39 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ products, onRefr
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold text-slate-900">Produits</h2>
-        <button type="button" onClick={() => setShowAdd(true)} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="break-words font-display text-lg font-bold text-slate-900 sm:text-xl lg:text-2xl">Produits</h2>
+        <button type="button" onClick={() => setShowAdd(true)} className="flex min-h-[44px] max-w-full items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white">
           <Plus className="h-4 w-4" /> Ajouter
         </button>
       </div>
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</div>}
       {showAdd && (
-        <form onSubmit={createProduct} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
-          <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom" className="h-12 rounded-xl border border-slate-300 px-3" />
-          <input required type="number" min="0" step="0.001" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Prix DT" className="h-12 rounded-xl border border-slate-300 px-3" />
-          <input required value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Catégorie" className="h-12 rounded-xl border border-slate-300 px-3" />
-          <div className="flex gap-2">
+        <form onSubmit={createProduct} className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom" className="h-12 min-w-0 w-full rounded-xl border border-slate-300 px-3" />
+          <input required type="number" min="0" step="0.001" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Prix DT" className="h-12 min-w-0 w-full rounded-xl border border-slate-300 px-3" />
+          <input required value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Catégorie" className="h-12 min-w-0 w-full rounded-xl border border-slate-300 px-3" />
+          <div className="grid grid-cols-2 gap-2">
             <button type="submit" disabled={savingId === 'new'} className="h-12 flex-1 rounded-xl bg-teal-700 text-sm font-bold text-white">
               {savingId === 'new' ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : 'Ajouter'}
             </button>
             <button type="button" onClick={() => setShowAdd(false)} className="h-12 rounded-xl border border-slate-300 px-3 text-sm font-bold">Annuler</button>
           </div>
-          <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-4">
+          <label className="flex min-h-10 items-center gap-2 break-words text-sm font-semibold sm:col-span-2 lg:col-span-4">
             <input type="checkbox" checked={isAvailable} onChange={(e) => setIsAvailable(e.target.checked)} /> Disponible
           </label>
         </form>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
         {products.map((product) => (
-          <article key={product._id} className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="font-display font-bold text-slate-900">{product.name}</div>
-            <div className="mt-1 text-sm text-slate-500">{product.category} · {product.price.toFixed(3)} DT</div>
-            <div className="mt-4 flex items-center justify-between">
-              <button type="button" onClick={() => toggleAvailable(product)} disabled={savingId === product._id} className={`min-h-[44px] rounded-xl px-3 text-sm font-bold ${product.isAvailable ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-500'}`}>
+          <article key={product._id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="break-words font-display font-bold text-slate-900">{product.name}</div>
+            <div className="mt-1 break-words text-sm text-slate-500">{product.category} · {product.price.toFixed(3)} DT</div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => toggleAvailable(product)} disabled={savingId === product._id} className={`min-h-[44px] w-full rounded-xl px-3 text-sm font-bold break-words ${product.isAvailable ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-500'}`}>
                 {product.isAvailable ? 'Disponible' : 'Indisponible'}
               </button>
-              <button type="button" onClick={() => deleteProduct(product)} aria-label={`Supprimer ${product.name}`} className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-200 text-red-600">
+              <button type="button" onClick={() => deleteProduct(product)} aria-label={`Supprimer ${product.name}`} className="flex h-11 w-full items-center justify-center rounded-xl border border-red-200 text-red-600">
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
